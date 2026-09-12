@@ -1,0 +1,234 @@
+{
+  "term": "2026-2027学年第1学期",
+  "student": "示例学生",
+  "termStart": "2026-09-07",
+  "maxWeek": 17,
+  "courses": [
+    {
+      "code": "demo1001",
+      "name": "高等数学A",
+      "classId": "01",
+      "day": 0,
+      "sessions": [
+        1,
+        2
+      ],
+      "weeks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "online": false,
+      "campus": "东校区",
+      "location": "第一教学楼-A101"
+    },
+    {
+      "code": "demo1003",
+      "name": "数据结构",
+      "classId": "01",
+      "day": 2,
+      "sessions": [
+        1,
+        2
+      ],
+      "weeks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "online": false,
+      "campus": "东校区",
+      "location": "第二教学楼-C305"
+    },
+    {
+      "code": "demo1002",
+      "name": "大学英语",
+      "classId": "02",
+      "day": 1,
+      "sessions": [
+        3,
+        4
+      ],
+      "weeks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "online": false,
+      "campus": "东校区",
+      "location": "第一教学楼-B203"
+    },
+    {
+      "code": "demo1004",
+      "name": "线性代数",
+      "classId": "02",
+      "day": 3,
+      "sessions": [
+        3,
+        4
+      ],
+      "weeks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "online": false,
+      "campus": "西校区",
+      "location": "第二教学楼-D402"
+    },
+    {
+      "code": "demo1006",
+      "name": "程序设计课程设计",
+      "classId": "01",
+      "day": 1,
+      "sessions": [
+        5,
+        8
+      ],
+      "weeks": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "online": false,
+      "campus": "东校区",
+      "location": "实验楼-401"
+    },
+    {
+      "code": "demo1005",
+      "name": "大学体育",
+      "classId": "03",
+      "day": 4,
+      "sessions": [
+        5,
+        6
+      ],
+      "weeks": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "online": false,
+      "campus": null,
+      "location": null
+    },
+    {
+      "code": "demo1008",
+      "name": "劳动教育",
+      "classId": "04",
+      "day": 5,
+      "sessions": [
+        5,
+        8
+      ],
+      "weeks": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "online": false,
+      "campus": "东校区",
+      "location": "活动中心-101"
+    },
+    {
+      "code": "demo1007",
+      "name": "形势与政策",
+      "classId": "05",
+      "day": 0,
+      "sessions": [
+        9,
+        10
+      ],
+      "weeks": [
+        1,
+        2
+      ],
+      "online": true,
+      "campus": "东校区",
+      "location": null
+    },
+    {
+      "code": "demo1007",
+      "name": "形势与政策",
+      "classId": "05",
+      "day": 0,
+      "sessions": [
+        9,
+        10
+      ],
+      "weeks": [
+        3,
+        4
+      ],
+      "online": false,
+      "campus": "东校区",
+      "location": "第一教学楼-报告厅"
+    }
+  ]
+}
