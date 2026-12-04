@@ -5,7 +5,7 @@ const content = byId('schedule-content');
 const dateInput = byId('browse-date');
 const importForm = byId('import-form');
 const preview = byId('import-preview');
-const source = byId('html-source');
+const fileInput = byId('html-file');
 const termInput = byId('first-monday');
 const courseDialog = byId('course-dialog');
 const storageKey = 'timetable';
@@ -198,9 +198,15 @@ function showError(id, message = '') {
     error.hidden = !message;
 }
 
+function updateFileName() {
+    const file = fileInput.files[0];
+    byId('file-name').textContent = file ? file.name : '未选择文件';
+}
+
 function openImport() {
     pendingImport = null;
-    source.value = '';
+    importForm.reset();
+    updateFileName();
     termInput.value = schedule ? schedule.firstMonday : isoDate(monday(today()));
     importForm.hidden = false;
     preview.hidden = true;
@@ -214,7 +220,7 @@ function openImport() {
 
 function closeImport() {
     pendingImport = null;
-    source.value = '';
+    importForm.reset();
     byId('preview-courses').replaceChildren();
     byId('import-screen').hidden = true;
     byId('schedule-screen').hidden = false;
@@ -228,20 +234,44 @@ function editImport() {
     byId('import-title').focus();
 }
 
-importForm.addEventListener('submit', event => {
+fileInput.addEventListener('change', () => {
+    updateFileName();
+    showError('import-error');
+});
+
+importForm.addEventListener('submit', async event => {
     event.preventDefault();
     showError('import-error');
-    const start = parseDate(termInput.value);
+    const file = fileInput.files[0];
+    if (!file || !/\.html?$/i.test(file.name)) {
+        showError('import-error', '请选择 .html 或 .htm 课表文件。');
+        fileInput.focus();
+        return;
+    }
+    if (file.size > MAX_TIMETABLE_LENGTH * 3 + 3) {
+        showError('import-error', '课表文件太大，请检查文件内容。');
+        return;
+    }
+
+    const startValue = termInput.value;
+    const start = parseDate(startValue);
     if (!start || dayOfWeek(start) !== 1) {
         showError('import-error', '请选择一个周一作为第 1 周的开始日期。');
         termInput.focus();
         return;
     }
+
+    const html = await file.text().catch(() => null);
+    if (file !== fileInput.files[0] || startValue !== termInput.value || importForm.hidden) return;
+    if (html === null) {
+        showError('import-error', '无法读取文件，请重新选择。');
+        return;
+    }
     try {
-        pendingImport = { ...parseTimetable(source.value), firstMonday: isoDate(start) };
+        pendingImport = { ...parseTimetable(html), firstMonday: isoDate(start) };
     } catch (error) {
         showError('import-error', error.message);
-        source.focus();
+        fileInput.focus();
         return;
     }
 

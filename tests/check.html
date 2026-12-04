@@ -32,16 +32,41 @@
             input.value = date;
             input.dispatchEvent(new frame.contentWindow.Event('change'));
         };
-        const preview = () => ui('import-form').querySelector('button[type="submit"]').click();
+        const chooseFile = (contents, name = 'timetable.example.html') => {
+            const browser = frame.contentWindow;
+            const files = new browser.DataTransfer();
+            files.items.add(new browser.File([contents], name, { type: 'text/html' }));
+            const input = ui('html-file');
+            input.files = files.files;
+            input.dispatchEvent(new browser.Event('change'));
+        };
+        const preview = () => new Promise(resolve => {
+            const error = ui('import-error');
+            const panel = ui('import-preview');
+            const observer = new MutationObserver(() => {
+                if (error.hidden && panel.hidden) return;
+                observer.disconnect();
+                resolve();
+            });
+            observer.observe(error, { attributes: true, childList: true });
+            observer.observe(panel, { attributes: true });
+            ui('import-form').querySelector('button[type="submit"]').click();
+        });
 
         check(!ui('welcome').hidden, 'First launch must offer import');
         ui('open-import').click();
+        await preview();
+        check(ui('import-error').textContent.includes('请选择 .html'), 'A file is required');
+        chooseFile(fixture, 'timetable.txt');
+        await preview();
+        check(ui('import-error').textContent.includes('请选择 .html'), 'Non-HTML filenames are rejected');
+        chooseFile(fixture, '示例课表.HTML');
+        check(ui('file-name').textContent === '示例课表.HTML', 'The chosen filename is visible');
         ui('first-monday').value = '2026-09-08';
-        ui('html-source').value = fixture;
-        preview();
+        await preview();
         check(ui('import-error').textContent.includes('请选择一个周一'), 'Term start must be a Monday');
         ui('first-monday').value = '2026-09-07';
-        preview();
+        await preview();
         check(ui('preview-summary').textContent === '6 门课程 · 7 条上课安排', 'All fixture arrangements must import');
         check(ui('preview-term').textContent.includes('共 17 周'), 'Term ends after week 17');
         check(!localStorage.getItem('timetable'), 'Preview must not write to storage');
@@ -93,13 +118,13 @@
         check(ui('schedule-content').textContent.includes('当前日期不在学期内'), 'Out-of-term dates are distinct from empty days');
         ui('open-import').click();
         check(ui('first-monday').value === '2026-09-07', 'Re-import defaults to the saved term');
-        ui('html-source').value = fixture.replace('1-9周,星期1', '日期有误,星期1');
-        preview();
+        chooseFile(fixture.replace('1-9周,星期1', '日期有误,星期1'));
+        await preview();
         check(!ui('import-error').hidden && localStorage.getItem('timetable') === saved,
             'Invalid re-import preserves the old schedule');
-        ui('html-source').value = fixture;
+        chooseFile(fixture);
         ui('first-monday').value = '2026-09-14';
-        preview();
+        await preview();
         check(!ui('replace-note').hidden && localStorage.getItem('timetable') === saved,
             'Replacement requires confirmation');
         ui('save-import').click();

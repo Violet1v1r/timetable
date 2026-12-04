@@ -14,9 +14,9 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body, h1, h2, p, dl, dd { margin: 0; }
-button, input, textarea { font: inherit; }
+button, input { font: inherit; }
 button { -webkit-tap-highlight-color: transparent; }
-button:focus-visible, textarea:focus-visible, input:focus-visible, .date-control:focus-within {
+button:focus-visible, input:focus-visible, .date-control:focus-within, .file-picker:focus-within {
     outline: 2px solid var(--green);
     outline-offset: 2px;
 }
@@ -114,8 +114,10 @@ button:focus-visible, textarea:focus-visible, input:focus-visible, .date-control
 #import-screen h1 { margin: 2px 0 17px; font-size: 26px; }
 .import-form, .preview { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 17px; background: var(--surface); }
 .import-form label { font-weight: 700; }
-.import-form textarea, .date-input { width: 100%; min-height: 46px; padding: 10px; border: 1px solid #a7b9ae; border-radius: 10px; color: inherit; background: #fcfdfc; }
-.import-form textarea { min-height: 122px; resize: vertical; overflow-wrap: anywhere; }
+.file-picker { display: grid; place-items: center; position: relative; }
+.file-picker input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.file-name { overflow-wrap: anywhere; }
+.date-input { width: 100%; min-height: 46px; padding: 10px; border: 1px solid #a7b9ae; border-radius: 10px; color: inherit; background: #fcfdfc; }
 .import-form .primary { margin-top: 4px; }
 .hint { color: var(--muted); font-size: 13px; line-height: 1.55; }
 .error { color: #a02c22; font-size: 13px; overflow-wrap: anywhere; }

@@ -2,17 +2,25 @@ package com.local.timetable;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.ContentResolver;
+import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Process;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
 
 import java.io.ByteArrayInputStream;
@@ -26,7 +34,9 @@ import java.nio.file.StandardCopyOption;
 
 public final class MainActivity extends Activity {
     private static final String ORIGIN = "https://appassets.androidplatform.net/";
+    private static final int OPEN_TIMETABLE = 1;
     private WebView webView;
+    private ValueCallback<Uri[]> selectedFile;
 
     @Override
     @SuppressLint("SetJavaScriptEnabled") // Only bundled assets can load in this WebView.
@@ -39,7 +49,28 @@ public final class MainActivity extends Activity {
         webView.getSettings().setAllowContentAccess(false);
         webView.addJavascriptInterface(new Storage(new File(getFilesDir(), "timetable.json")),
                 "TimetableStorage");
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
+                                             FileChooserParams params) {
+                if (params.getMode() != FileChooserParams.MODE_OPEN) return false;
+                finishFileSelection(null);
+                selectedFile = callback;
+                Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                        .addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("*/*")
+                        .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
+                                "text/html", "application/xhtml+xml", "text/plain", "application/octet-stream"
+                        });
+                try {
+                    startActivityForResult(picker, OPEN_TIMETABLE);
+                } catch (ActivityNotFoundException ignored) {
+                    finishFileSelection(null);
+                    Toast.makeText(MainActivity.this, "无法打开系统文件选择器。", Toast.LENGTH_SHORT).show();
+                }
+                return true;
+            }
+        });
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -83,6 +114,33 @@ public final class MainActivity extends Activity {
         }
         setContentView(webView);
         webView.loadUrl(ORIGIN + "index.html");
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != OPEN_TIMETABLE) return;
+        Uri uri = resultCode == RESULT_OK && data != null ? data.getData() : null;
+        if (uri != null && (!ContentResolver.SCHEME_CONTENT.equals(uri.getScheme())
+                || checkUriPermission(uri, Process.myPid(), Process.myUid(), Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                != PackageManager.PERMISSION_GRANTED)) {
+            finishFileSelection(null);
+            Toast.makeText(this, "无法读取所选文件，请重新选择。", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        finishFileSelection(uri);
+    }
+
+    private void finishFileSelection(Uri uri) {
+        ValueCallback<Uri[]> callback = selectedFile;
+        selectedFile = null;
+        if (callback != null) callback.onReceiveValue(uri == null ? null : new Uri[]{uri});
+    }
+
+    @Override
+    protected void onDestroy() {
+        finishFileSelection(null);
+        super.onDestroy();
     }
 
     private static WebResourceResponse missingAsset() {

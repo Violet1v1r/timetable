@@ -20,7 +20,7 @@
             <section id="welcome" class="empty welcome">
                 <span class="brand-icon large" aria-hidden="true"></span>
                 <h1>先导入一份课表</h1>
-                <p>粘贴教务课表的 HTML 源码，设置第一周的周一。</p>
+                <p>选择课表 HTML 文件，设置第一周的周一。</p>
             </section>
 
             <section id="schedule" hidden>
@@ -55,9 +55,11 @@
             </header>
             <h1 id="import-title" tabindex="-1">导入课表</h1>
             <form id="import-form" class="import-form" novalidate>
-                <label for="html-source">课表 HTML 源码</label>
-                <p id="html-hint" class="hint">复制包含 <code>&lt;tbody&gt;</code> 和 <code>&lt;/tbody&gt;</code> 的完整课表片段。</p>
-                <textarea id="html-source" aria-describedby="html-hint" placeholder="在这里粘贴 HTML 源码" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+                <label class="button outline file-picker" for="html-file">
+                    选择 HTML 文件
+                    <input id="html-file" type="file" accept=".html,.htm,text/html" aria-describedby="file-name">
+                </label>
+                <p id="file-name" class="hint file-name" aria-live="polite">未选择文件</p>
                 <label for="first-monday">第 1 周的周一</label>
                 <input id="first-monday" class="date-input" type="date">
                 <p id="import-error" class="error" role="alert" hidden></p>

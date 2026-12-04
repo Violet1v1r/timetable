@@ -2,6 +2,7 @@
 
 const DAY_MS = 86_400_000;
 const WEEKDAYS = ['一', '二', '三', '四', '五', '六', '日'];
+const MAX_TIMETABLE_LENGTH = 500_000;
 
 function today() {
     const now = new Date();
@@ -49,15 +50,15 @@ function directText(element) {
 }
 
 function parseTimetable(html) {
-    if (!html.trim()) throw new Error('请先粘贴课表 HTML 源码。');
-    if (html.length > 500_000) throw new Error('粘贴内容过长，请仅复制课表的 tbody 片段。');
+    if (!html.trim()) throw new Error('课表文件为空。');
+    if (html.length > MAX_TIMETABLE_LENGTH) throw new Error('课表文件太大，请检查文件内容。');
 
     // Template contents stay inert. Only extracted text is displayed by the app.
     const template = document.createElement('template');
     template.innerHTML = html;
     const table = template.content.firstElementChild;
     if (template.content.children.length !== 1 || !table || table.tagName !== 'TBODY') {
-        throw new Error('请粘贴模板中从 <tbody> 到 </tbody> 的课表源码。');
+        throw new Error('课表格式有误。文件应包含模板中从 <tbody> 到 </tbody> 的完整片段。');
     }
 
     const rows = Array.from(table.rows);
