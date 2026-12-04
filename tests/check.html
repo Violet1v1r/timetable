@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>课程表自检</title>
+<pre id="result">Running</pre>
+<iframe title="课程表" width="360" height="900" style="border: 0"></iframe>
+<script>
+    const frame = document.querySelector('iframe');
+    const result = document.querySelector('#result');
+    let checks = 0;
+
+    function check(condition, description) {
+        if (!condition) throw new Error(description);
+        checks++;
+    }
+
+    function load() {
+        return new Promise(resolve => {
+            frame.addEventListener('load', resolve, { once: true });
+            frame.src = '../app/src/main/assets/index.html';
+        });
+    }
+
+    async function run() {
+        localStorage.removeItem('timetable');
+        const response = await fetch('../timetable.html');
+        const fixture = await response.text();
+        await load();
+        const ui = id => frame.contentDocument.getElementById(id);
+        const select = date => {
+            const input = ui('browse-date');
+            input.value = date;
+            input.dispatchEvent(new frame.contentWindow.Event('change'));
+        };
+        const preview = () => ui('import-form').querySelector('button[type="submit"]').click();
+
+        check(!ui('welcome').hidden, 'First launch must offer import');
+        ui('open-import').click();
+        ui('first-monday').value = '2026-09-08';
+        ui('html-source').value = fixture;
+        preview();
+        check(ui('import-error').textContent.includes('请选择一个周一'), 'Term start must be a Monday');
+        ui('first-monday').value = '2026-09-07';
+        preview();
+        check(ui('preview-summary').textContent === '12 门课程 · 26 条上课安排', 'All fixture arrangements must import');
+        check(ui('preview-term').textContent.includes('共 17 周'), 'Term ends after week 17');
+        check(!localStorage.getItem('timetable'), 'Preview must not write to storage');
+        ui('save-import').click();
+        const saved = localStorage.getItem('timetable');
+        check(saved && ui('day-tab').getAttribute('aria-pressed') === 'true', 'Save opens the daily schedule');
+        const todayValue = ui('browse-date').value;
+
+        select('2026-09-07');
+        check(ui('schedule-content').textContent.includes('前卫-第三教学楼-第二阶梯'), 'Week 1 uses the regular classroom');
+        check(ui('schedule-content').textContent.includes('张艳辉'), 'Daily agenda shows the teacher');
+        ui('next').click();
+        check(ui('browse-date').value === '2026-09-08', 'Daily navigation advances one day');
+        ui('jump').click();
+        check(ui('browse-date').value === todayValue, 'Today restores the device date');
+        select('2026-09-13');
+        check(ui('schedule-content').textContent.includes('当天无课'), 'A course-free day has an empty state');
+        select('2026-10-02');
+        check(ui('schedule-content').textContent.includes('未填写'), 'A blank classroom stays empty');
+        select('2026-11-09');
+        check(ui('schedule-content').textContent.includes('线上教学-前卫'), 'Same course changes location in week 10');
+        select('2026-09-17');
+        check(ui('schedule-content').textContent.includes('18:20') && ui('schedule-content').textContent.includes('19:50'),
+            'A comma-separated week and the 44-minute tenth period both survive import');
+
+        select('2026-11-13');
+        ui('week-tab').click();
+        const week = ui('schedule-content');
+        check(week.querySelectorAll('.week-days button').length === 7, 'Weekly view has seven days');
+        check(week.querySelector('.week-board').getBoundingClientRect().right <= frame.contentWindow.innerWidth,
+            'Seven columns fit a 360px viewport');
+        const linux = Array.from(week.querySelectorAll('.week-class')).find(button => button.textContent.includes('Linux技术'));
+        check(linux && linux.style.gridRow === '9 / 13' && linux.getBoundingClientRect().height > 190,
+            'Linux spans four visible periods in the weekly grid');
+        linux.click();
+        check(ui('course-dialog').open && ui('course-details').textContent.includes('18:20–21:30')
+            && ui('course-details').textContent.includes('软件综合实验室1A108'), 'Weekly details use the final period and show the room');
+        check(frame.contentWindow.closeOverlay(), 'Android Back can close course details');
+        ui('previous').click();
+        check(ui('browse-date').value === '2026-11-06', 'Weekly navigation moves exactly one week');
+        ui('jump').click();
+        check(ui('browse-date').value === todayValue, 'This week restores the device week');
+        select('2026-11-13');
+        week.querySelectorAll('.week-days button')[4].click();
+        check(ui('day-tab').getAttribute('aria-pressed') === 'true' && ui('browse-date').value === '2026-11-13',
+            'Selecting a weekly heading opens that daily agenda');
+
+        select('2026-08-31');
+        check(ui('schedule-content').textContent.includes('当前日期不在学期内'), 'Out-of-term dates are distinct from empty days');
+        ui('open-import').click();
+        check(ui('first-monday').value === '2026-09-07', 'Re-import defaults to the saved term');
+        ui('html-source').value = fixture.replace('1-9周,星期1', '日期有误,星期1');
+        preview();
+        check(!ui('import-error').hidden && localStorage.getItem('timetable') === saved,
+            'Invalid re-import preserves the old schedule');
+        ui('html-source').value = fixture;
+        ui('first-monday').value = '2026-09-14';
+        preview();
+        check(!ui('replace-note').hidden && localStorage.getItem('timetable') === saved,
+            'Replacement requires confirmation');
+        ui('save-import').click();
+        await load();
+        check(!ui('schedule').hidden && JSON.parse(localStorage.getItem('timetable')).firstMonday === '2026-09-14',
+            'Confirmed replacement persists after reload');
+
+        select('2026-11-20');
+        ui('week-tab').click();
+        result.textContent = `PASS (${checks} checks)`;
+    }
+
+    run().catch(error => { result.textContent = `FAIL: ${error.message}`; });
+</script>
+</html>

@@ -1,0 +1,17 @@
+plugins {
+    id 'com.android.application' version '9.1.1'
+}
+
+android {
+    namespace = 'com.local.timetable'
+    compileSdk = 36
+    enableKotlin = false
+
+    defaultConfig {
+        applicationId = 'com.local.timetable'
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 1
+        versionName = '1.0'
+    }
+}

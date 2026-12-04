@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+    <title>课程表</title>
+    <link rel="stylesheet" href="app.css">
+    <script defer src="schedule.js"></script>
+    <script defer src="app.js"></script>
+</head>
+<body>
+    <main class="shell">
+        <section id="schedule-screen" aria-label="课程表">
+            <header class="topbar">
+                <span class="brand"><span class="brand-icon" aria-hidden="true"></span>课程表</span>
+                <button id="open-import" class="button outline" type="button">导入课表</button>
+            </header>
+
+            <section id="welcome" class="empty welcome">
+                <span class="brand-icon large" aria-hidden="true"></span>
+                <h1>先导入一份课表</h1>
+                <p>粘贴教务课表的 HTML 源码，设置第一周的周一。</p>
+            </section>
+
+            <section id="schedule" hidden>
+                <div class="tabs" aria-label="课表视图" role="group">
+                    <button id="day-tab" type="button" aria-pressed="true">日课表</button>
+                    <button id="week-tab" type="button" aria-pressed="false">周课表</button>
+                </div>
+
+                <div class="date-card">
+                    <div class="date-information">
+                        <p id="week-label" class="week-label"></p>
+                        <label class="date-control">
+                            <span id="date-label"></span><span class="down-arrow" aria-hidden="true"></span>
+                            <input id="browse-date" type="date" aria-label="选择查看日期">
+                        </label>
+                        <p id="date-subtitle" class="date-subtitle"></p>
+                    </div>
+                    <nav class="date-navigation" aria-label="日期导航">
+                        <button id="previous" class="button arrow left" type="button"></button>
+                        <button id="jump" class="button current" type="button"></button>
+                        <button id="next" class="button arrow right" type="button"></button>
+                    </nav>
+                </div>
+
+                <div id="schedule-content" aria-live="polite"></div>
+            </section>
+        </section>
+
+        <section id="import-screen" hidden>
+            <header class="topbar">
+                <button id="close-import" class="button outline back" type="button">返回课表</button>
+            </header>
+            <h1 id="import-title" tabindex="-1">导入课表</h1>
+            <form id="import-form" class="import-form" novalidate>
+                <label for="html-source">课表 HTML 源码</label>
+                <p id="html-hint" class="hint">复制包含 <code>&lt;tbody&gt;</code> 和 <code>&lt;/tbody&gt;</code> 的完整课表片段。</p>
+                <textarea id="html-source" aria-describedby="html-hint" placeholder="在这里粘贴 HTML 源码" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+                <label for="first-monday">第 1 周的周一</label>
+                <input id="first-monday" class="date-input" type="date">
+                <p id="import-error" class="error" role="alert" hidden></p>
+                <button class="button primary" type="submit">预览课表</button>
+            </form>
+            <section id="import-preview" class="preview" hidden>
+                <h2 id="preview-title" tabindex="-1">导入预览</h2>
+                <p id="preview-summary"></p>
+                <p id="preview-term" class="hint"></p>
+                <ul id="preview-courses" class="preview-courses"></ul>
+                <p id="replace-note" class="hint" hidden>确认后将替换已保存的课表。</p>
+                <p id="save-error" class="error" role="alert" hidden></p>
+                <div class="preview-actions">
+                    <button id="edit-import" class="button outline" type="button">返回编辑</button>
+                    <button id="save-import" class="button primary" type="button">确认导入</button>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <dialog id="course-dialog" aria-labelledby="course-title">
+        <div class="dialog-content">
+            <h2 id="course-title"></h2>
+            <dl id="course-details" class="details"></dl>
+            <form method="dialog"><button class="button primary">关闭</button></form>
+        </div>
+    </dialog>
+</body>
+</html>
