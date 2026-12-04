@@ -23,7 +23,7 @@
 
     async function run() {
         localStorage.removeItem('timetable');
-        const response = await fetch('../timetable.html');
+        const response = await fetch('../timetable.example.html');
         const fixture = await response.text();
         await load();
         const ui = id => frame.contentDocument.getElementById(id);
@@ -42,7 +42,7 @@
         check(ui('import-error').textContent.includes('请选择一个周一'), 'Term start must be a Monday');
         ui('first-monday').value = '2026-09-07';
         preview();
-        check(ui('preview-summary').textContent === '12 门课程 · 26 条上课安排', 'All fixture arrangements must import');
+        check(ui('preview-summary').textContent === '6 门课程 · 7 条上课安排', 'All fixture arrangements must import');
         check(ui('preview-term').textContent.includes('共 17 周'), 'Term ends after week 17');
         check(!localStorage.getItem('timetable'), 'Preview must not write to storage');
         ui('save-import').click();
@@ -51,8 +51,8 @@
         const todayValue = ui('browse-date').value;
 
         select('2026-09-07');
-        check(ui('schedule-content').textContent.includes('前卫-第三教学楼-第二阶梯'), 'Week 1 uses the regular classroom');
-        check(ui('schedule-content').textContent.includes('张艳辉'), 'Daily agenda shows the teacher');
+        check(ui('schedule-content').textContent.includes('示例校区-A楼-101'), 'Week 1 uses the regular classroom');
+        check(ui('schedule-content').textContent.includes('示例教师甲'), 'Daily agenda shows the teacher');
         ui('next').click();
         check(ui('browse-date').value === '2026-09-08', 'Daily navigation advances one day');
         ui('jump').click();
@@ -62,9 +62,9 @@
         select('2026-10-02');
         check(ui('schedule-content').textContent.includes('未填写'), 'A blank classroom stays empty');
         select('2026-11-09');
-        check(ui('schedule-content').textContent.includes('线上教学-前卫'), 'Same course changes location in week 10');
+        check(ui('schedule-content').textContent.includes('示例线上教室'), 'Same course changes location in week 10');
         select('2026-09-17');
-        check(ui('schedule-content').textContent.includes('18:20') && ui('schedule-content').textContent.includes('19:50'),
+        check(ui('schedule-content').textContent.includes('18:10') && ui('schedule-content').textContent.includes('19:40'),
             'A comma-separated week and the 44-minute tenth period both survive import');
 
         select('2026-11-13');
@@ -73,12 +73,12 @@
         check(week.querySelectorAll('.week-days button').length === 7, 'Weekly view has seven days');
         check(week.querySelector('.week-board').getBoundingClientRect().right <= frame.contentWindow.innerWidth,
             'Seven columns fit a 360px viewport');
-        const linux = Array.from(week.querySelectorAll('.week-class')).find(button => button.textContent.includes('Linux技术'));
-        check(linux && linux.style.gridRow === '9 / 13' && linux.getBoundingClientRect().height > 190,
-            'Linux spans four visible periods in the weekly grid');
-        linux.click();
-        check(ui('course-dialog').open && ui('course-details').textContent.includes('18:20–21:30')
-            && ui('course-details').textContent.includes('软件综合实验室1A108'), 'Weekly details use the final period and show the room');
+        const lab = Array.from(week.querySelectorAll('.week-class')).find(button => button.textContent.includes('示例综合实验'));
+        check(lab && lab.style.gridRow === '9 / 13' && lab.getBoundingClientRect().height > 190,
+            'The lab spans four visible periods in the weekly grid');
+        lab.click();
+        check(ui('course-dialog').open && ui('course-details').textContent.includes('18:10–21:20')
+            && ui('course-details').textContent.includes('示例实验室-D204'), 'Weekly details use the final period and show the room');
         check(frame.contentWindow.closeOverlay(), 'Android Back can close course details');
         ui('previous').click();
         check(ui('browse-date').value === '2026-11-06', 'Weekly navigation moves exactly one week');
